@@ -1,0 +1,23 @@
+---
+
+antora:
+  name: modules
+  dir: www
+  modules:
+    - name: module-01
+      label: "Creating Files and Directories"
+      solveButton: false
+    - name: module-02
+      label: "Copying and Moving"
+      solveButton: false
+    - name: module-03
+      label: "Deleting and Renaming"
+      solveButton: false
+    - name: module-04
+      label: "Practical Challenges"
+      solveButton: false
+
+tabs:
+  - name: ">_ terminal"
+    url: /wetty
+

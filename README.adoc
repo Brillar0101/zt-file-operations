@@ -1,0 +1,64 @@
+=== Getting Started
+
+* Create a git repo from this template
+* Clone the repo and *cd* into it
+
+=== Lab Overview
+
+This lab teaches you how to **create, delete, copy, and move files and directories**.
+
+Participants will learn:
+
+* Creating directories with mkdir (including -p for nested paths)
+* Creating files with touch, echo, and heredocs
+* Copying files and directories with cp (-r, -p, -a flags)
+* Moving and renaming with mv
+* Deleting files and directories with rm and rmdir
+* Using find to locate files
+* Brace expansion for efficient operations
+* Working with hidden files
+
+=== Modules
+
+* *Module 01* - Creating Files and Directories
+* *Module 02* - Copying and Moving
+* *Module 03* - Deleting and Renaming
+* *Module 04* - Practical Challenges
+
+=== Directory Structure
+
+.tree output
+[source,shell]
+----
+.
+├── README.adoc
+├── config
+│   ├── firewall.yaml
+│   ├── instances.yaml
+│   └── networks.yaml
+├── content
+│   ├── antora.yml
+│   └── modules/ROOT
+│       ├── assets/images
+│       │   └── example-image.png
+│       └── pages
+│           ├── module-01.adoc
+│           ├── module-02.adoc
+│           ├── module-03.adoc
+│           └── module-04.adoc
+├── runtime-automation
+│   ├── ansible.cfg
+│   ├── inventory
+│   ├── main.yml
+│   ├── module-01/
+│   ├── module-02/
+│   ├── module-03/
+│   └── module-04/
+├── setup-automation
+│   ├── ansible.cfg
+│   ├── main.yml
+│   └── setup-rhel.sh
+├── site.yml
+├── ui-config.yml
+└── utilities
+----

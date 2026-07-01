@@ -1,0 +1,247 @@
+= Deleting and Renaming
+
+== Deleting Files with rm
+
+The `rm` command removes files permanently. There is no trash can or recycle bin in Linux -- once deleted, a file is gone.
+
+[NOTE]
+====
+*From: Nate (Senior Sysadmin)*
+
+This is the module where I tell you the story of the time Scott ran `rm -rf /` on a production server. Actually, no -- that's too painful. Let's just say: be careful with `rm`, especially with `-r` and `-f` flags.
+
+You need to be able to delete files and directories confidently. But always pause before pressing Enter on any `rm` command.
+
+-Nate
+====
+
+=== Deleting a Single File
+
+Create a file and then delete it:
+
+[source,bash,role=execute]
+----
+touch ~/fileops-lab/workspace/throwaway.txt
+ls ~/fileops-lab/workspace/throwaway.txt
+----
+
+[source,bash,role=execute]
+----
+rm ~/fileops-lab/workspace/throwaway.txt
+ls ~/fileops-lab/workspace/throwaway.txt 2>&1 || echo "File deleted"
+----
+
+=== Deleting Multiple Files
+
+Use glob patterns to delete multiple files:
+
+[source,bash,role=execute]
+----
+touch ~/fileops-lab/workspace/{temp1.txt,temp2.txt,temp3.txt}
+ls ~/fileops-lab/workspace/temp*.txt
+----
+
+[source,bash,role=execute]
+----
+rm ~/fileops-lab/workspace/temp*.txt
+ls ~/fileops-lab/workspace/temp*.txt 2>&1 || echo "All temp files deleted"
+----
+
+=== Interactive Deletion with -i
+
+The `-i` flag prompts before each deletion -- a safety net:
+
+[source,bash,role=execute]
+----
+touch ~/fileops-lab/workspace/careful.txt
+rm -i ~/fileops-lab/workspace/careful.txt
+----
+
+Type `y` and press Enter to confirm.
+
+=== Force Deletion with -f
+
+The `-f` flag suppresses prompts and ignores non-existent files:
+
+[source,bash,role=execute]
+----
+rm -f ~/fileops-lab/workspace/does-not-exist.txt
+----
+
+No error is shown, even though the file doesn't exist.
+
+[IMPORTANT]
+====
+Never use `rm -rf` without double-checking your path. A misplaced space or wrong variable can be catastrophic:
+
+* `rm -rf /home/user/temp` -- deletes the temp directory (intended)
+* `rm -rf /home/user/ temp` -- deletes the ENTIRE home directory and a file called "temp" (disaster)
+====
+
+== Deleting Directories
+
+=== Empty Directories with rmdir
+
+`rmdir` only removes empty directories:
+
+[source,bash,role=execute]
+----
+mkdir ~/fileops-lab/workspace/empty-dir
+rmdir ~/fileops-lab/workspace/empty-dir
+----
+
+If the directory is not empty, `rmdir` fails:
+
+[source,bash,role=execute]
+----
+mkdir ~/fileops-lab/workspace/not-empty
+touch ~/fileops-lab/workspace/not-empty/file.txt
+rmdir ~/fileops-lab/workspace/not-empty 2>&1 || echo "rmdir only works on empty directories"
+----
+
+Clean up that test:
+
+[source,bash,role=execute]
+----
+rm ~/fileops-lab/workspace/not-empty/file.txt
+rmdir ~/fileops-lab/workspace/not-empty
+----
+
+=== Directories with Contents: rm -r
+
+To remove a directory and everything in it, use `rm -r`:
+
+[source,bash,role=execute]
+----
+mkdir -p ~/fileops-lab/workspace/delete-me/{a,b,c}
+touch ~/fileops-lab/workspace/delete-me/{a/1.txt,b/2.txt,c/3.txt}
+find ~/fileops-lab/workspace/delete-me -type f
+----
+
+[source,bash,role=execute]
+----
+rm -r ~/fileops-lab/workspace/delete-me
+ls ~/fileops-lab/workspace/delete-me 2>&1 || echo "Directory and all contents deleted"
+----
+
+== Renaming Files and Directories
+
+As covered in the previous module, `mv` is the rename command in Linux.
+
+=== Renaming Files
+
+[source,bash,role=execute]
+----
+touch ~/fileops-lab/workspace/old-name.txt
+mv ~/fileops-lab/workspace/old-name.txt ~/fileops-lab/workspace/new-name.txt
+ls ~/fileops-lab/workspace/new-name.txt
+----
+
+=== Renaming Directories
+
+[source,bash,role=execute]
+----
+mkdir ~/fileops-lab/workspace/old-project
+mv ~/fileops-lab/workspace/old-project ~/fileops-lab/workspace/new-project
+ls -d ~/fileops-lab/workspace/new-project
+----
+
+=== Batch Renaming Pattern
+
+While not a single built-in command, you can rename files in a loop:
+
+[source,bash,role=execute]
+----
+mkdir ~/fileops-lab/workspace/rename-test
+touch ~/fileops-lab/workspace/rename-test/{report-2025-01.txt,report-2025-02.txt,report-2025-03.txt}
+ls ~/fileops-lab/workspace/rename-test/
+----
+
+Rename all 2025 files to 2026:
+
+[source,bash,role=execute]
+----
+cd ~/fileops-lab/workspace/rename-test
+for file in report-2025-*.txt; do
+    mv "$file" "${file/2025/2026}"
+done
+ls
+----
+
+[source,bash,role=execute]
+----
+cd ~
+----
+
+== Working with Hidden Files
+
+Files starting with `.` are hidden. They don't show up in regular `ls` output:
+
+[source,bash,role=execute]
+----
+touch ~/fileops-lab/workspace/.hidden-file
+touch ~/fileops-lab/workspace/.config
+ls ~/fileops-lab/workspace/
+----
+
+Use `ls -a` to see them:
+
+[source,bash,role=execute]
+----
+ls -a ~/fileops-lab/workspace/
+----
+
+Hidden files work the same as regular files for cp, mv, and rm:
+
+[source,bash,role=execute]
+----
+cp ~/fileops-lab/workspace/.hidden-file ~/fileops-lab/workspace/.hidden-backup
+ls -a ~/fileops-lab/workspace/.hidden*
+----
+
+[source,bash,role=execute]
+----
+rm ~/fileops-lab/workspace/.hidden-file ~/fileops-lab/workspace/.hidden-backup ~/fileops-lab/workspace/.config
+----
+
+== The find Command for File Operations
+
+`find` is essential for locating files before operating on them:
+
+Find all `.txt` files:
+
+[source,bash,role=execute]
+----
+find ~/fileops-lab/source-files -name '*.txt'
+----
+
+Find all `.conf` files:
+
+[source,bash,role=execute]
+----
+find ~/fileops-lab/source-files -name '*.conf'
+----
+
+Find all directories:
+
+[source,bash,role=execute]
+----
+find ~/fileops-lab/scotts-mess -type d
+----
+
+Find all files (not directories):
+
+[source,bash,role=execute]
+----
+find ~/fileops-lab/scotts-mess -type f
+----
+
+Clean up the workspace test files:
+
+[source,bash,role=execute]
+----
+rm -f ~/fileops-lab/workspace/new-name.txt ~/fileops-lab/workspace/web-backup.conf ~/fileops-lab/workspace/backup.sh ~/fileops-lab/workspace/web.conf
+rm -rf ~/fileops-lab/workspace/rename-test ~/fileops-lab/workspace/new-project
+----
+
+Click *Next* for practical challenges that combine everything.

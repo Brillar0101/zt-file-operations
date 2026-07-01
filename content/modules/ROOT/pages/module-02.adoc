@@ -1,0 +1,255 @@
+= Copying and Moving Files
+
+== Copying Files with cp
+
+The `cp` command copies files and directories.
+
+[NOTE]
+====
+*From: Nate (Senior Sysadmin)*
+
+`cp` and `mv` are your workhorses. As a sysadmin, you'll use them constantly -- distributing config files, reorganizing directory structures, making backups before editing files. Pay attention to the flags, especially `-r` for directories and `-p` for preserving permissions.
+
+-Nate
+====
+
+=== Copying a Single File
+
+Copy a file from the source to the workspace:
+
+[source,bash,role=execute]
+----
+cp ~/fileops-lab/source-files/configs/web.conf ~/fileops-lab/workspace/
+----
+
+Verify both the source and the copy exist:
+
+[source,bash,role=execute]
+----
+ls -l ~/fileops-lab/source-files/configs/web.conf
+ls -l ~/fileops-lab/workspace/web.conf
+----
+
+=== Copying with a New Name
+
+Copy and rename in one step:
+
+[source,bash,role=execute]
+----
+cp ~/fileops-lab/source-files/configs/web.conf ~/fileops-lab/workspace/web-backup.conf
+----
+
+[source,bash,role=execute]
+----
+ls ~/fileops-lab/workspace/web*.conf
+----
+
+=== Copying Multiple Files
+
+Copy multiple files into a directory:
+
+[source,bash,role=execute]
+----
+cp ~/fileops-lab/source-files/configs/web.conf ~/fileops-lab/source-files/configs/db.conf ~/fileops-lab/source-files/configs/app.conf ~/fileops-lab/workspace/project/configs/
+----
+
+Or use a glob pattern:
+
+[source,bash,role=execute]
+----
+cp ~/fileops-lab/source-files/configs/*.conf ~/fileops-lab/workspace/project/configs/
+----
+
+[source,bash,role=execute]
+----
+ls ~/fileops-lab/workspace/project/configs/
+----
+
+=== Copying Directories with -r
+
+To copy a directory and all its contents, use `-r` (recursive):
+
+[source,bash,role=execute]
+----
+cp -r ~/fileops-lab/source-files/reports ~/fileops-lab/workspace/project/
+----
+
+[source,bash,role=execute]
+----
+ls ~/fileops-lab/workspace/project/reports/
+----
+
+Without `-r`, `cp` will refuse to copy a directory:
+
+[source,bash,role=execute]
+----
+cp ~/fileops-lab/source-files/scripts ~/fileops-lab/workspace/project/ 2>&1 || true
+----
+
+=== Preserving Attributes with -p
+
+The `-p` flag preserves the original file's permissions, ownership, and timestamps:
+
+[source,bash,role=execute]
+----
+cp -p ~/fileops-lab/source-files/scripts/backup.sh ~/fileops-lab/workspace/
+----
+
+Compare timestamps:
+
+[source,bash,role=execute]
+----
+ls -l ~/fileops-lab/source-files/scripts/backup.sh
+ls -l ~/fileops-lab/workspace/backup.sh
+----
+
+=== The -a Flag (Archive Copy)
+
+The `-a` flag combines `-r` (recursive), `-p` (preserve attributes), and more. It's the best option for making exact copies:
+
+[source,bash,role=execute]
+----
+cp -a ~/fileops-lab/source-files/scripts ~/fileops-lab/workspace/project/
+----
+
+[source,bash,role=execute]
+----
+ls -la ~/fileops-lab/workspace/project/scripts/
+----
+
+=== Interactive Mode with -i
+
+The `-i` flag asks before overwriting existing files:
+
+[source,bash,role=execute]
+----
+cp ~/fileops-lab/source-files/configs/web.conf ~/fileops-lab/workspace/project/configs/
+----
+
+== Moving Files with mv
+
+The `mv` command moves files and directories. Unlike `cp`, it removes the original.
+
+=== Moving a File
+
+Create a file and then move it:
+
+[source,bash,role=execute]
+----
+touch ~/fileops-lab/workspace/temp-file.txt
+ls ~/fileops-lab/workspace/temp-file.txt
+----
+
+[source,bash,role=execute]
+----
+mv ~/fileops-lab/workspace/temp-file.txt ~/fileops-lab/workspace/project/docs/
+ls ~/fileops-lab/workspace/project/docs/temp-file.txt
+----
+
+The file no longer exists in the original location:
+
+[source,bash,role=execute]
+----
+ls ~/fileops-lab/workspace/temp-file.txt 2>&1 || echo "File moved successfully"
+----
+
+=== Renaming with mv
+
+`mv` is also how you rename files and directories in Linux:
+
+[source,bash,role=execute]
+----
+mv ~/fileops-lab/workspace/project/docs/temp-file.txt ~/fileops-lab/workspace/project/docs/meeting-notes.txt
+----
+
+[source,bash,role=execute]
+----
+ls ~/fileops-lab/workspace/project/docs/
+----
+
+=== Moving Directories
+
+Unlike `cp`, `mv` does not need `-r` to move directories:
+
+[source,bash,role=execute]
+----
+mkdir ~/fileops-lab/workspace/temp-dir
+touch ~/fileops-lab/workspace/temp-dir/{file1.txt,file2.txt,file3.txt}
+----
+
+[source,bash,role=execute]
+----
+mv ~/fileops-lab/workspace/temp-dir ~/fileops-lab/workspace/project/archive
+ls ~/fileops-lab/workspace/project/archive/
+----
+
+=== Moving Multiple Files
+
+Move multiple files to a destination directory:
+
+[source,bash,role=execute]
+----
+touch ~/fileops-lab/workspace/{note1.txt,note2.txt,note3.txt}
+mv ~/fileops-lab/workspace/note1.txt ~/fileops-lab/workspace/note2.txt ~/fileops-lab/workspace/note3.txt ~/fileops-lab/workspace/project/docs/
+----
+
+[source,bash,role=execute]
+----
+ls ~/fileops-lab/workspace/project/docs/
+----
+
+Or use a glob:
+
+[source,bash,role=execute]
+----
+touch ~/fileops-lab/workspace/{memo-a.txt,memo-b.txt}
+mv ~/fileops-lab/workspace/memo-*.txt ~/fileops-lab/workspace/project/docs/
+ls ~/fileops-lab/workspace/project/docs/memo*
+----
+
+== Copying vs. Moving: Key Differences
+
+[cols="1,2,2"]
+|===
+|Feature |cp (Copy) |mv (Move)
+
+|Original file
+|Kept
+|Removed
+
+|Needs `-r` for directories
+|Yes
+|No
+
+|Can rename
+|Yes (copy + new name)
+|Yes (primary rename method)
+
+|Preserve attributes
+|Use `-p` or `-a`
+|Preserved automatically
+
+|Across filesystems
+|Always works
+|Works (copies then deletes)
+|===
+
+== Practice: Reorganize Source Files
+
+Copy all the reports from `source-files/reports/` into the departments marketing campaigns directory you created earlier:
+
+[source,bash,role=execute]
+----
+cp ~/fileops-lab/source-files/reports/*.txt ~/fileops-lab/workspace/departments/marketing/campaigns/
+ls ~/fileops-lab/workspace/departments/marketing/campaigns/
+----
+
+Move the `backup.sh` script into the engineering projects directory:
+
+[source,bash,role=execute]
+----
+cp ~/fileops-lab/source-files/scripts/backup.sh ~/fileops-lab/workspace/departments/engineering/projects/
+ls ~/fileops-lab/workspace/departments/engineering/projects/
+----
+
+Click *Next* to learn about deleting files and directories safely.

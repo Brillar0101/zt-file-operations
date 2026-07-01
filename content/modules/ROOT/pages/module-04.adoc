@@ -1,0 +1,262 @@
+= Practical Challenges
+
+== Cleaning Up Scott's Mess
+
+[quote, Manager Scott]
+____
+I don't see what the problem is with my filing system. "Stuff," "things," and "misc" covers everything. But fine, if you want to waste time reorganizing, go ahead. Just don't delete my draft email -- I still need to send that.
+____
+
+[NOTE]
+====
+*From: Nate (Senior Sysadmin)*
+
+Time to put it all together. These challenges simulate real sysadmin tasks -- reorganizing file structures, setting up project directories, and yes, cleaning up after Scott.
+
+Work through them in order. Each one builds on skills from the previous modules.
+
+-Nate
+====
+
+== Challenge 1: Build a Standard Directory Structure
+
+Create the following standard server management directory structure in your workspace:
+
+----
+~/fileops-lab/workspace/infrastructure/
+├── production/
+│   ├── web-servers/
+│   ├── app-servers/
+│   └── db-servers/
+├── staging/
+│   ├── web-servers/
+│   ├── app-servers/
+│   └── db-servers/
+└── development/
+    ├── web-servers/
+    ├── app-servers/
+    └── db-servers/
+----
+
+_Try it yourself first._
+
+[source,bash,role=execute]
+----
+mkdir -p ~/fileops-lab/workspace/infrastructure/{production,staging,development}/{web-servers,app-servers,db-servers}
+----
+
+Verify:
+
+[source,bash,role=execute]
+----
+find ~/fileops-lab/workspace/infrastructure -type d | sort
+----
+
+== Challenge 2: Distribute Configuration Files
+
+Copy the appropriate config file from `source-files/configs/` to each production server directory:
+
+* `web.conf` goes to `production/web-servers/`
+* `db.conf` goes to `production/db-servers/`
+* `app.conf` goes to `production/app-servers/`
+
+[source,bash,role=execute]
+----
+cp ~/fileops-lab/source-files/configs/web.conf ~/fileops-lab/workspace/infrastructure/production/web-servers/
+cp ~/fileops-lab/source-files/configs/db.conf ~/fileops-lab/workspace/infrastructure/production/db-servers/
+cp ~/fileops-lab/source-files/configs/app.conf ~/fileops-lab/workspace/infrastructure/production/app-servers/
+----
+
+Verify:
+
+[source,bash,role=execute]
+----
+find ~/fileops-lab/workspace/infrastructure/production -type f
+----
+
+== Challenge 3: Create Staging Copies
+
+Copy all the production configurations to their corresponding staging directories:
+
+[source,bash,role=execute]
+----
+cp ~/fileops-lab/workspace/infrastructure/production/web-servers/web.conf ~/fileops-lab/workspace/infrastructure/staging/web-servers/
+cp ~/fileops-lab/workspace/infrastructure/production/db-servers/db.conf ~/fileops-lab/workspace/infrastructure/staging/db-servers/
+cp ~/fileops-lab/workspace/infrastructure/production/app-servers/app.conf ~/fileops-lab/workspace/infrastructure/staging/app-servers/
+----
+
+Verify both environments have the same files:
+
+[source,bash,role=execute]
+----
+find ~/fileops-lab/workspace/infrastructure/{production,staging} -type f | sort
+----
+
+== Challenge 4: Reorganize Scott's Files
+
+Move Scott's files from his chaotic structure into a proper one. Create a clean directory and move each file to a sensible location:
+
+[source,bash,role=execute]
+----
+mkdir -p ~/fileops-lab/workspace/organized/{financial-reports,server-docs,security-notes,communications,legacy}
+----
+
+[source,bash,role=execute]
+----
+mv ~/fileops-lab/scotts-mess/stuff/important-data.txt ~/fileops-lab/workspace/organized/financial-reports/
+mv ~/fileops-lab/scotts-mess/things/server-notes.txt ~/fileops-lab/workspace/organized/server-docs/
+mv ~/fileops-lab/scotts-mess/misc/passwords.txt ~/fileops-lab/workspace/organized/security-notes/
+mv ~/fileops-lab/scotts-mess/temp/draft-email.txt ~/fileops-lab/workspace/organized/communications/
+mv ~/fileops-lab/scotts-mess/old/legacy-config.conf ~/fileops-lab/workspace/organized/legacy/
+----
+
+Verify the reorganization:
+
+[source,bash,role=execute]
+----
+find ~/fileops-lab/workspace/organized -type f
+----
+
+== Challenge 5: Clean Up Empty Directories
+
+Scott's old directory structure should now be empty. Verify and remove it:
+
+[source,bash,role=execute]
+----
+find ~/fileops-lab/scotts-mess -type f
+----
+
+If no files are listed, remove the empty structure:
+
+[source,bash,role=execute]
+----
+rm -r ~/fileops-lab/scotts-mess
+ls ~/fileops-lab/scotts-mess 2>&1 || echo "Scott's mess cleaned up"
+----
+
+== Challenge 6: Create Backup Copies
+
+Before making changes to important files, sysadmins create backups. Create `.bak` copies of all configs in the production directory:
+
+[source,bash,role=execute]
+----
+cp ~/fileops-lab/workspace/infrastructure/production/web-servers/web.conf ~/fileops-lab/workspace/infrastructure/production/web-servers/web.conf.bak
+cp ~/fileops-lab/workspace/infrastructure/production/db-servers/db.conf ~/fileops-lab/workspace/infrastructure/production/db-servers/db.conf.bak
+cp ~/fileops-lab/workspace/infrastructure/production/app-servers/app.conf ~/fileops-lab/workspace/infrastructure/production/app-servers/app.conf.bak
+----
+
+Verify:
+
+[source,bash,role=execute]
+----
+find ~/fileops-lab/workspace/infrastructure/production -name '*.bak'
+----
+
+== Challenge 7: Rename Files for a New Quarter
+
+The monthly reports need to be copied and renamed for the new quarter. Copy Q1 reports and rename them for Q3:
+
+[source,bash,role=execute]
+----
+mkdir -p ~/fileops-lab/workspace/q3-reports
+cp ~/fileops-lab/source-files/reports/january-report.txt ~/fileops-lab/workspace/q3-reports/july-report.txt
+cp ~/fileops-lab/source-files/reports/february-report.txt ~/fileops-lab/workspace/q3-reports/august-report.txt
+cp ~/fileops-lab/source-files/reports/march-report.txt ~/fileops-lab/workspace/q3-reports/september-report.txt
+----
+
+[source,bash,role=execute]
+----
+ls ~/fileops-lab/workspace/q3-reports/
+----
+
+== Challenge 8: Selective File Operations
+
+Copy only the scripts (`.sh` files) from `source-files/scripts/` to the infrastructure development directory, preserving permissions:
+
+[source,bash,role=execute]
+----
+cp -p ~/fileops-lab/source-files/scripts/*.sh ~/fileops-lab/workspace/infrastructure/development/web-servers/
+----
+
+Verify permissions were preserved:
+
+[source,bash,role=execute]
+----
+ls -l ~/fileops-lab/source-files/scripts/backup.sh
+ls -l ~/fileops-lab/workspace/infrastructure/development/web-servers/backup.sh
+----
+
+== Challenge 9: Find and Organize
+
+Find all `.txt` files across the entire `workspace/` and count them:
+
+[source,bash,role=execute]
+----
+find ~/fileops-lab/workspace -name '*.txt' -type f
+----
+
+[source,bash,role=execute]
+----
+find ~/fileops-lab/workspace -name '*.txt' -type f | wc -l
+----
+
+Find all `.conf` files:
+
+[source,bash,role=execute]
+----
+find ~/fileops-lab/workspace -name '*.conf' -type f
+----
+
+== Challenge 10: Clean Selective Deletion
+
+Delete all `.bak` files from the production directory, but keep everything else:
+
+[source,bash,role=execute]
+----
+find ~/fileops-lab/workspace/infrastructure/production -name '*.bak' -type f
+----
+
+[source,bash,role=execute]
+----
+find ~/fileops-lab/workspace/infrastructure/production -name '*.bak' -type f -delete
+----
+
+Verify only the originals remain:
+
+[source,bash,role=execute]
+----
+find ~/fileops-lab/workspace/infrastructure/production -type f
+----
+
+== Key Takeaways
+
+[IMPORTANT]
+====
+Commands you must know cold:
+
+* **mkdir**: `mkdir dir`, `mkdir -p path/to/dir`
+* **touch**: `touch file`, `touch {a,b,c}.txt`
+* **cp**: `cp src dest`, `cp -r dir/ dest/`, `cp -a dir/ dest/`, `cp -p file dest/`
+* **mv**: `mv src dest` (move or rename), works on dirs without `-r`
+* **rm**: `rm file`, `rm -r dir/`, `rm -f file` (force)
+* **rmdir**: removes empty directories only
+* **find**: `find path -name 'pattern'`, `find path -type f`, `find path -type d`
+* **ls**: `-l` (long), `-a` (all), `-R` (recursive), `-h` (human-readable)
+* **Brace expansion**: `{a,b,c}` for creating multiple items
+* **Redirection**: `>` (overwrite), `>>` (append)
+
+Remember: `mv` is both move AND rename. `rm` is permanent -- there's no undo.
+====
+
+[NOTE]
+====
+*From: Nate (Senior Sysadmin)*
+
+Good work reorganizing everything. File and directory operations seem basic, but they're the foundation of everything else you'll do as a sysadmin. A sysadmin who can't navigate and manage the filesystem confidently is going to struggle with everything else.
+
+Now that Scott's mess is cleaned up, maybe we should set up proper directory permissions so he can't "organize" things again...
+
+-Nate
+====
+
+Congratulations! You have completed the **File and Directory Operations** lab.

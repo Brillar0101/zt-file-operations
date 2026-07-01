@@ -1,0 +1,273 @@
+= Creating Files and Directories
+
+== The Situation at Super-Business
+
+[quote, Manager Scott]
+____
+I've been organizing the shared server. I created folders called "stuff," "things," and "misc." Everything is in one of those three folders now. You're welcome.
+____
+
+[NOTE]
+====
+*From: Nate (Senior Sysadmin)*
+
+Yeah... Scott "organized" the server again. His directory structure is a nightmare. We're going to need to clean this up and build a proper file hierarchy. But before we fix Scott's mess, let's make sure you're solid on the fundamentals.
+
+Creating, moving, copying, and deleting files and directories are the most basic -- and most frequently used -- operations in Linux. You need to be fast and confident with these.
+
+-Nate
+====
+
+== Your Lab Environment
+
+Your home directory contains a `fileops-lab/` folder:
+
+[source,bash,role=execute]
+----
+ls -la ~/fileops-lab/
+----
+
+Take a look at Scott's "organization" system:
+
+[source,bash,role=execute]
+----
+find ~/fileops-lab/scotts-mess -type f
+----
+
+There's also a `source-files/` directory with properly organized files and a `workspace/` for your exercises:
+
+[source,bash,role=execute]
+----
+ls -R ~/fileops-lab/source-files/
+----
+
+== Creating Directories with mkdir
+
+The `mkdir` command creates directories. Let's build a proper project structure in the workspace:
+
+[source,bash,role=execute]
+----
+mkdir ~/fileops-lab/workspace/project
+----
+
+Verify it was created:
+
+[source,bash,role=execute]
+----
+ls -la ~/fileops-lab/workspace/
+----
+
+=== Creating Nested Directories with -p
+
+To create a full path of directories at once, use `-p` (parents):
+
+[source,bash,role=execute]
+----
+mkdir -p ~/fileops-lab/workspace/project/src/main/java
+----
+
+Without `-p`, this would fail because `src/` and `main/` don't exist yet. With `-p`, the entire path is created at once.
+
+[source,bash,role=execute]
+----
+ls -R ~/fileops-lab/workspace/project/
+----
+
+Create several directories at once:
+
+[source,bash,role=execute]
+----
+mkdir -p ~/fileops-lab/workspace/project/{docs,configs,logs,backups}
+----
+
+The brace expansion `{docs,configs,logs,backups}` creates all four directories in one command.
+
+[source,bash,role=execute]
+----
+ls ~/fileops-lab/workspace/project/
+----
+
+=== Creating Multiple Nested Structures
+
+You can combine brace expansion with `-p` for complex structures:
+
+[source,bash,role=execute]
+----
+mkdir -p ~/fileops-lab/workspace/servers/{web,app,db}/{config,data,logs}
+----
+
+[source,bash,role=execute]
+----
+find ~/fileops-lab/workspace/servers -type d
+----
+
+This created 3 server directories, each with 3 subdirectories -- 9 directories in a single command.
+
+== Creating Files with touch
+
+The `touch` command creates empty files (or updates timestamps on existing files):
+
+[source,bash,role=execute]
+----
+touch ~/fileops-lab/workspace/project/docs/README.txt
+----
+
+[source,bash,role=execute]
+----
+ls -la ~/fileops-lab/workspace/project/docs/
+----
+
+Create multiple files at once:
+
+[source,bash,role=execute]
+----
+touch ~/fileops-lab/workspace/project/configs/{web.conf,db.conf,app.conf}
+----
+
+[source,bash,role=execute]
+----
+ls ~/fileops-lab/workspace/project/configs/
+----
+
+== Creating Files with Content
+
+`touch` creates empty files. To create files with content, use redirection:
+
+[source,bash,role=execute]
+----
+echo "Super-Business Web Server Configuration" > ~/fileops-lab/workspace/project/configs/web.conf
+----
+
+Append to a file with `>>`:
+
+[source,bash,role=execute]
+----
+echo "port = 80" >> ~/fileops-lab/workspace/project/configs/web.conf
+echo "server_name = web-server-01" >> ~/fileops-lab/workspace/project/configs/web.conf
+----
+
+Verify:
+
+[source,bash,role=execute]
+----
+cat ~/fileops-lab/workspace/project/configs/web.conf
+----
+
+[IMPORTANT]
+====
+Remember the difference:
+
+* `>` overwrites the file (or creates it if it doesn't exist)
+* `>>` appends to the file (or creates it if it doesn't exist)
+
+Using `>` when you meant `>>` will destroy the existing content. This is a common mistake that catches people off guard.
+====
+
+== Using Heredocs for Multi-Line Files
+
+For multi-line content, use a heredoc:
+
+[source,bash,role=execute]
+----
+cat > ~/fileops-lab/workspace/project/docs/README.txt << 'EOF'
+Project: Super-Business Infrastructure
+Version: 2.0
+Maintainer: Nate (Senior Sysadmin)
+
+This directory contains server configurations
+and operational documentation.
+EOF
+----
+
+[source,bash,role=execute]
+----
+cat ~/fileops-lab/workspace/project/docs/README.txt
+----
+
+== Verifying with ls Options
+
+Know your `ls` flags:
+
+[source,bash,role=execute]
+----
+ls -l ~/fileops-lab/workspace/project/
+----
+
+[source,bash,role=execute]
+----
+ls -la ~/fileops-lab/workspace/project/
+----
+
+[source,bash,role=execute]
+----
+ls -lR ~/fileops-lab/workspace/project/
+----
+
+[cols="1,3"]
+|===
+|Flag |Purpose
+
+|`-l`
+|Long format (permissions, owner, size, date)
+
+|`-a`
+|Show hidden files (starting with `.`)
+
+|`-R`
+|Recursive (show subdirectories)
+
+|`-h`
+|Human-readable sizes (KB, MB, GB)
+
+|`-t`
+|Sort by modification time (newest first)
+
+|`-r`
+|Reverse sort order
+
+|`-d`
+|Show directory entry itself, not its contents
+|===
+
+== Practice
+
+Create the following structure in your workspace:
+
+----
+departments/
+├── engineering/
+│   ├── projects/
+│   └── docs/
+├── marketing/
+│   ├── campaigns/
+│   └── assets/
+└── hr/
+    ├── policies/
+    └── records/
+----
+
+[source,bash,role=execute]
+----
+mkdir -p ~/fileops-lab/workspace/departments/{engineering/{projects,docs},marketing/{campaigns,assets},hr/{policies,records}}
+----
+
+Then create a file in each leaf directory:
+
+[source,bash,role=execute]
+----
+touch ~/fileops-lab/workspace/departments/engineering/projects/roadmap.txt
+touch ~/fileops-lab/workspace/departments/engineering/docs/architecture.txt
+touch ~/fileops-lab/workspace/departments/marketing/campaigns/q2-plan.txt
+touch ~/fileops-lab/workspace/departments/marketing/assets/logo.txt
+touch ~/fileops-lab/workspace/departments/hr/policies/remote-work.txt
+touch ~/fileops-lab/workspace/departments/hr/records/headcount.txt
+----
+
+Verify the full structure:
+
+[source,bash,role=execute]
+----
+find ~/fileops-lab/workspace/departments -type f
+----
+
+Click *Next* to learn about copying and moving files and directories.
